@@ -12,7 +12,19 @@ npm run dev                  # http://localhost:3000
 ```
 
 Key မထည့်ဘဲ run ရင်: data ကို browser localStorage ထဲ သိမ်း၊ AI stylist က နမူနာအကြံ (rule-based) ပြပြီး
-**try-on နဲ့ AI avatar ကို ပိတ်ထားပါတယ်** (`FASHN_API_KEY` လိုပါတယ်)။ ဘယ် service ဖွင့်ထားလဲ ဆိုတာ app ထဲမှာ ပြပါတယ်။
+AI avatar နဲ့ try-on က **Free mode** (Hugging Face ရဲ့ အခမဲ့ Spaces ကို browser ကနေ တိုက်ရိုက်ခေါ်) နဲ့ အလုပ်လုပ်ပါတယ်။
+
+### Free mode (key မလို၊ ပိုက်ဆံမကုန်)
+| အလုပ် | Hugging Face Space |
+|---|---|
+| AI avatar | `black-forest-labs/FLUX.1-schnell` |
+| Try-on (tops/outerwear) | `yisol/IDM-VTON` |
+| Try-on (bottoms/dresses) | `levihsu/OOTDiffusion` |
+
+- Visitor တစ်ယောက်ချင်းစီရဲ့ Hugging Face free GPU quota ကို သုံးပါတယ် (login မဝင်ရင် တစ်ရက် ~၂ မိနစ်၊ free account token နဲ့ ~၅ မိနစ်)။ Try-on ၁ ကြိမ် ≈ ၂၀–၆၀ စက္ကန့်။
+- Quota ကုန်ရင် app က ပြောပြပါတယ်။ My Body / Fitting Room မှာ ကိုယ်ပိုင် Hugging Face token ထည့်ပြီး quota တိုးလို့ရပါတယ် (browser ထဲမှာပဲ သိမ်း)။
+- Public Spaces ဖြစ်လို့ တခါတလေ queue ရှည်တာ၊ ပိတ်ထားတာ ဖြစ်နိုင်ပါတယ်။
+- `FASHN_API_KEY` ထည့်ရင် FASHN (paid, ပိုမြန်၊ ပိုတည်ငြိမ်) ကို အလိုအလျောက် ပြောင်းသုံးပါတယ်။
 
 ## Features (scope 1–6)
 

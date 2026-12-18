@@ -2,11 +2,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Mannequin from "@/components/Mannequin";
-import SetupNotice from "@/components/SetupNotice";
+import FreeModeNote from "@/components/FreeModeNote";
 import { postJson } from "@/lib/api";
+import { QuotaError, blobToJpegDataUrl, freeAvatar } from "@/lib/free-ai";
 import { loadProfile, saveProfile } from "@/lib/store";
 import { useStatus } from "@/lib/useStatus";
 import { DEFAULT_PROFILE, SHAPE_HINTS, SHAPE_LABELS, avatarImage, type BodyProfile, type BodyShape, type Gender } from "@/lib/types";
+
+const QUOTA_MSG = "ဒီနေ့အတွက် free AI အသုံးပြုခွင့် ကုန်သွားပါပြီ။ နောက်မှ ပြန်စမ်းပါ၊ ဒါမှမဟုတ် အောက်က Hugging Face token ထည့်ပြီး ပိုသုံးပါ။";
 
 const SKIN_TONES = ["#f3d9c6", "#e6bd9c", "#d4a27c", "#b9845c", "#8e5f3e", "#5e3d27"];
 const HAIR = ["#16110e", "#3b261b", "#6e4a33", "#a98458", "#7d7a76", "#5c2630"];
@@ -28,7 +31,7 @@ export default function AvatarPage() {
 
   async function onPhoto(file?: File) {
     if (!file) return;
-    const dataUrl = await resizeToDataUrl(file, 1024);
+    const dataUrl = await blobToJpegDataUrl(file, 1024);
     setP((prev) => ({ ...prev, photoDataUrl: dataUrl, avatarSource: "photo" }));
   }
 
@@ -36,15 +39,16 @@ export default function AvatarPage() {
     setGenerating(true);
     setError("");
     try {
-      const data = await postJson<{ image: string }>("/api/avatar", {
-        profile: { ...p, photoDataUrl: undefined, aiAvatar: undefined },
-        seed: Math.floor(Math.random() * 1e6),
-      });
+      const lean = { ...p, photoDataUrl: undefined, aiAvatar: undefined };
+      const image = status?.tryOn
+        ? (await postJson<{ image: string }>("/api/avatar", { profile: lean, seed: Math.floor(Math.random() * 1e6) })).image
+        : await freeAvatar(lean);
+      const data = { image };
       const next = { ...p, aiAvatar: data.image, avatarSource: "ai" as const };
       setP(next);
       await saveProfile(next);
     } catch (e) {
-      setError((e as Error).message);
+      setError(e instanceof QuotaError ? QUOTA_MSG : (e as Error).message);
     } finally {
       setGenerating(false);
     }
@@ -115,7 +119,6 @@ export default function AvatarPage() {
             <Swatches label="Hair" colors={HAIR} value={p.hairColor} onChange={(c) => set("hairColor", c)} />
           </section>
 
-          {error && <p className="text-sm text-red-700">{error}</p>}
           <div className="flex gap-3 border-t border-line pt-6">
             <button className="btn" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save & continue"}</button>
           </div>
@@ -125,7 +128,7 @@ export default function AvatarPage() {
           <div className="relative aspect-[3/4] overflow-hidden bg-sand">
             {generating ? (
               <div className="shimmer absolute inset-0 flex items-end justify-center p-6">
-                <p className="text-xs text-muted">ကိုယ်နဲ့တူတဲ့ model ကို ဖန်တီးနေပါတယ် (၁၅–၃၀ စက္ကန့်)…</p>
+                <p className="text-xs text-muted">ကိုယ်နဲ့တူတဲ့ model ကို ဖန်တီးနေပါတယ် (၁၀–၃၀ စက္ကန့်)…</p>
               </div>
             ) : me ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -141,7 +144,7 @@ export default function AvatarPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn" onClick={generate} disabled={generating || status?.tryOn === false}>
+            <button className="btn" onClick={generate} disabled={generating}>
               {p.aiAvatar ? "Regenerate" : "Create AI avatar"}
             </button>
             <label className="btn-outline cursor-pointer">
@@ -162,7 +165,8 @@ export default function AvatarPage() {
           <p className="text-xs leading-relaxed text-muted">
             အကောင်းဆုံးရလဒ်အတွက် ရှေ့တည့်တည့်၊ ခေါင်းကနေ ခြေထိ ပါတဲ့ ကိုယ်ပုံကို တင်ပါ။ ပုံကို try-on လုပ်ဖို့ပဲ သုံးပါတယ်။
           </p>
-          {status && !status.tryOn && <SetupNotice service="tryOn" />}
+          {error && <p className="text-sm text-red-700">{error}</p>}
+          {status && !status.tryOn && <FreeModeNote />}
         </aside>
       </div>
     </div>
@@ -201,14 +205,4 @@ function Swatches({ label, colors, value, onChange }: { label: string; colors: s
       </div>
     </div>
   );
-}
-
-async function resizeToDataUrl(file: File, max: number): Promise<string> {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.88);
 }

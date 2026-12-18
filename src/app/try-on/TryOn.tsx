@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Mannequin from "@/components/Mannequin";
 import { postJson } from "@/lib/api";
+import FreeModeNote from "@/components/FreeModeNote";
+import { QuotaError, freeTryOn } from "@/lib/free-ai";
 import SetupNotice from "@/components/SetupNotice";
 import { formatPrice } from "@/lib/format";
 import { listItems, listLooks, loadProfile, saveLook } from "@/lib/store";
@@ -58,13 +60,20 @@ export default function TryOn() {
     setError("");
     setAdvice(null);
     try {
-      const data = await postJson<{ image: string }>("/api/tryon", { personImage: me, garmentImage: item.imageUrl });
+      const image = status?.tryOn
+        ? (await postJson<{ image: string }>("/api/tryon", { personImage: me, garmentImage: item.imageUrl })).image
+        : await freeTryOn(me, item);
+      const data = { image };
       saveLook(item.id, data.image);
       setLooks(listLooks());
       setView("look");
       askAdvice(data.image);
     } catch (e) {
-      setError(`Try-on မအောင်မြင်ပါ: ${(e as Error).message}`);
+      setError(
+        e instanceof QuotaError
+          ? "ဒီနေ့အတွက် free AI အသုံးပြုခွင့် ကုန်သွားပါပြီ။ နောက်မှ ပြန်စမ်းပါ၊ ဒါမှမဟုတ် My Body မှာ Hugging Face token ထည့်ပြီး ပိုသုံးပါ။"
+          : `Try-on မအောင်မြင်ပါ: ${(e as Error).message}`,
+      );
     } finally {
       setTryOnLoading(false);
     }
@@ -98,7 +107,7 @@ export default function TryOn() {
           <p className="eyebrow">Step 3 of 3</p>
           <h1 className="font-display text-4xl md:text-5xl">Fitting Room</h1>
         </div>
-        {status && !status.tryOn && <div className="max-w-md"><SetupNotice service="tryOn" /></div>}
+
       </header>
 
       {item && (
@@ -109,7 +118,7 @@ export default function TryOn() {
               {tryOnLoading ? (
                 <div className="shimmer absolute inset-0 flex flex-col items-center justify-center gap-2">
                   <p className="font-display text-2xl">Dressing you…</p>
-                  <p className="text-xs text-muted">AI က ဝတ်ပေးနေပါတယ် (၂၀–၄၀ စက္ကန့်)</p>
+                  <p className="text-xs text-muted">AI က ဝတ်ပေးနေပါတယ် (၃၀ စက္ကန့် – ၁ မိနစ်)</p>
                 </div>
               ) : stageImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -155,7 +164,7 @@ export default function TryOn() {
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <button className="btn" onClick={runTryOn} disabled={tryOnLoading || !me || status?.tryOn === false}>
+              <button className="btn" onClick={runTryOn} disabled={tryOnLoading || !me}>
                 {tryOnLoading ? "Trying on…" : look ? "Try again" : "Try it on"}
               </button>
               <button className="btn-outline" onClick={() => askAdvice()} disabled={adviceLoading}>
@@ -163,6 +172,10 @@ export default function TryOn() {
               </button>
             </div>
             {error && <p className="text-sm text-red-700">{error}</p>}
+            {status && !status.tryOn && <FreeModeNote />}
+            {status && !status.tryOn && (item.category === "bottom" || item.category === "dress") && (
+              <p className="text-xs text-muted">Free mode မှာ ဘောင်းဘီ/ဂါဝန်က အပေါ်ပိုင်းထက် GPU ပိုသုံးလို့ တစ်ရက်ကို ၁ ကြိမ်လောက်ပဲ ရနိုင်ပါတယ်။</p>
+            )}
 
             <section className="panel p-6 space-y-5">
               <p className="eyebrow">Stylist verdict</p>
