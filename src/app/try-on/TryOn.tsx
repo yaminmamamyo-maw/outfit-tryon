@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Mannequin from "@/components/Mannequin";
+import { postJson } from "@/lib/api";
 import SetupNotice from "@/components/SetupNotice";
 import { formatPrice } from "@/lib/format";
 import { listItems, listLooks, loadProfile, saveLook } from "@/lib/store";
@@ -57,13 +58,7 @@ export default function TryOn() {
     setError("");
     setAdvice(null);
     try {
-      const res = await fetch("/api/tryon", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ personImage: me, garmentImage: item.imageUrl }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error === "NO_KEY" ? "FASHN_API_KEY မထည့်ရသေးပါ" : data.error);
+      const data = await postJson<{ image: string }>("/api/tryon", { personImage: me, garmentImage: item.imageUrl });
       saveLook(item.id, data.image);
       setLooks(listLooks());
       setView("look");
@@ -81,13 +76,7 @@ export default function TryOn() {
     try {
       const { photoDataUrl: _a, aiAvatar: _b, ...lean } = profile;
       void _a; void _b;
-      const res = await fetch("/api/advice", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ profile: lean, item, tryOnImage }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const data = await postJson<Advice>("/api/advice", { profile: lean, item, tryOnImage });
       setAdvice(data);
     } catch (e) {
       setError((e as Error).message);

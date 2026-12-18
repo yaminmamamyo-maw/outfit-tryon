@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Mannequin from "@/components/Mannequin";
 import SetupNotice from "@/components/SetupNotice";
+import { postJson } from "@/lib/api";
 import { loadProfile, saveProfile } from "@/lib/store";
 import { useStatus } from "@/lib/useStatus";
 import { DEFAULT_PROFILE, SHAPE_HINTS, SHAPE_LABELS, avatarImage, type BodyProfile, type BodyShape, type Gender } from "@/lib/types";
@@ -35,13 +36,10 @@ export default function AvatarPage() {
     setGenerating(true);
     setError("");
     try {
-      const res = await fetch("/api/avatar", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ profile: { ...p, photoDataUrl: undefined, aiAvatar: undefined }, seed: Math.floor(Math.random() * 1e6) }),
+      const data = await postJson<{ image: string }>("/api/avatar", {
+        profile: { ...p, photoDataUrl: undefined, aiAvatar: undefined },
+        seed: Math.floor(Math.random() * 1e6),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error === "NO_KEY" ? "FASHN_API_KEY မထည့်ရသေးပါ" : data.error);
       const next = { ...p, aiAvatar: data.image, avatarSource: "ai" as const };
       setP(next);
       await saveProfile(next);
