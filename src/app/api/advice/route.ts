@@ -110,8 +110,8 @@ function mockAdvice(p: BodyProfile, item: ClothingItem): Advice {
     suitScore: score,
     verdict: score >= 75 ? "buy" : score >= 60 ? "consider" : "skip",
     summary: fits
-      ? `${item.title} က ${p.shape} ခန္ဓာကိုယ်နဲ့ လိုက်ဖက်နိုင်ပါတယ်။ (စမ်းသပ်အကြံ — AI key ထည့်ရင် အစစ်အမှန် အကြံရပါမယ်)`
-      : `ဒီ style က ${p.shape} ခန္ဓာကိုယ်အတွက် သေချာ ပြန်စဉ်းစားသင့်ပါတယ်။ (စမ်းသပ်အကြံ)`,
+      ? `${item.title} က ${p.shape} ခန္ဓာကိုယ်နဲ့ လိုက်ဖက်နိုင်ပါတယ်။`
+      : `ဒီ style က ${p.shape} ခန္ဓာကိုယ်အတွက် သေချာ ပြန်စဉ်းစားသင့်ပါတယ်။`,
     reasons: [
       `ခန္ဓာကိုယ်ပုံစံ: ${p.shape}`,
       `အမျိုးအစား: ${item.category}`,

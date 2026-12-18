@@ -1,21 +1,47 @@
 @import "tailwindcss";
 
-body {
-  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Myanmar", "Myanmar Text", "Padauk", sans-serif;
+@theme {
+  --color-ink: #141414;
+  --color-paper: #f7f5f2;
+  --color-line: #e4e0da;
+  --color-muted: #77716a;
+  --color-sand: #ebe6df;
+  --color-accent: #8a6a4f;
+  --font-sans: var(--font-inter), var(--font-myanmar), system-ui, sans-serif;
+  --font-display: var(--font-display-serif), Georgia, serif;
 }
 
-.card {
-  @apply rounded-2xl border border-black/5 bg-white p-5 shadow-sm;
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.eyebrow {
+  @apply text-[11px] font-medium uppercase tracking-[0.18em] text-muted;
 }
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50;
+  @apply inline-flex h-11 items-center justify-center gap-2 bg-ink px-6 text-[13px] font-medium tracking-wide text-white transition hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-40;
 }
-.btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm hover:bg-black/5 disabled:opacity-50;
+.btn-outline {
+  @apply inline-flex h-11 items-center justify-center gap-2 border border-ink px-6 text-[13px] font-medium tracking-wide transition hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-40;
+}
+.btn-link {
+  @apply text-[13px] underline underline-offset-4 decoration-black/30 hover:decoration-black;
 }
 .input {
-  @apply w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-sm outline-none focus:border-rose-500;
+  @apply h-11 w-full border border-line bg-white px-3 text-sm outline-none transition focus:border-ink;
 }
 .label {
-  @apply mb-1 block text-xs font-medium text-black/60;
+  @apply mb-2 block text-[11px] font-medium uppercase tracking-[0.14em] text-muted;
+}
+.panel {
+  @apply border border-line bg-white;
+}
+.shimmer {
+  background: linear-gradient(100deg, #ece8e2 30%, #f6f3ef 50%, #ece8e2 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
 }

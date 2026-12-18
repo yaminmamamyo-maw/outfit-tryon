@@ -9,10 +9,10 @@ export default function LoginPage() {
 
   if (!supabaseEnabled) {
     return (
-      <div className="card max-w-md mx-auto text-sm space-y-2">
-        <h1 className="text-lg font-bold">Login</h1>
+      <div className="panel max-w-md mx-auto p-8 text-sm space-y-2">
+        <h1 className="font-display text-3xl">Login</h1>
         <p>Supabase မချိတ်ရသေးလို့ data ကို ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။</p>
-        <p className="text-black/50">.env.local မှာ NEXT_PUBLIC_SUPABASE_URL နဲ့ NEXT_PUBLIC_SUPABASE_ANON_KEY ထည့်ရင် login ဖွင့်ပါမယ်။</p>
+        <p className="text-muted">.env.local မှာ NEXT_PUBLIC_SUPABASE_URL နဲ့ NEXT_PUBLIC_SUPABASE_ANON_KEY ထည့်ရင် login ဖွင့်ပါမယ်။</p>
       </div>
     );
   }
@@ -28,8 +28,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="card max-w-md mx-auto space-y-3">
-      <h1 className="text-lg font-bold">Login</h1>
+    <div className="panel max-w-md mx-auto p-8 space-y-3">
+      <h1 className="font-display text-3xl">Login</h1>
       {sent ? (
         <p className="text-sm">{email} ကို login link ပို့ထားပါတယ်။ Email ထဲက link ကို နှိပ်ပါ။</p>
       ) : (
