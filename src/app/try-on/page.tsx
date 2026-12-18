@@ -3,7 +3,7 @@ import TryOn from "./TryOn";
 
 export default function TryOnPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-black/50">Loading…</p>}>
+    <Suspense fallback={<div className="shimmer h-[600px]" />}>
       <TryOn />
     </Suspense>
   );

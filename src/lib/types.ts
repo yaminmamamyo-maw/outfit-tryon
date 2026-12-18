@@ -11,8 +11,26 @@ export interface BodyProfile {
   skinTone: string; // hex
   hairColor: string; // hex
   stylePrefs: string; // free text, e.g. "minimal, office, pastel"
-  /** Optional full-body photo (data URL) used only by the AI try-on API. */
+  /** Full-body photo uploaded by the user (data URL). */
   photoDataUrl?: string;
+  /** AI-generated realistic model matching the measurements (data URL). */
+  aiAvatar?: string;
+  /** Which image to use as "me" in the fitting room. */
+  avatarSource?: "photo" | "ai";
+}
+
+export interface Look {
+  id: string;
+  itemId: string;
+  image: string; // data URL of the try-on result
+  createdAt: string;
+}
+
+export function avatarImage(p: BodyProfile | null): string | undefined {
+  if (!p) return undefined;
+  if (p.avatarSource === "photo" && p.photoDataUrl) return p.photoDataUrl;
+  if (p.avatarSource === "ai" && p.aiAvatar) return p.aiAvatar;
+  return p.photoDataUrl ?? p.aiAvatar;
 }
 
 export interface ClothingItem {
@@ -49,19 +67,27 @@ export const DEFAULT_PROFILE: BodyProfile = {
 };
 
 export const SHAPE_LABELS: Record<BodyShape, string> = {
-  hourglass: "Hourglass (ရင်/တင်ပါး တူ၊ ခါးသေး)",
-  pear: "Pear (တင်ပါးကျယ်)",
-  apple: "Apple (ဗိုက်/ခါးပိုင်း ပြည့်)",
-  rectangle: "Rectangle (တည့်တည့်)",
-  "inverted-triangle": "Inverted triangle (ပခုံးကျယ်)",
+  hourglass: "Hourglass",
+  pear: "Pear",
+  apple: "Apple",
+  rectangle: "Rectangle",
+  "inverted-triangle": "Inverted triangle",
+};
+
+export const SHAPE_HINTS: Record<BodyShape, string> = {
+  hourglass: "ရင်နဲ့တင်ပါး တူပြီး ခါးသေး",
+  pear: "တင်ပါးက ပခုံးထက် ကျယ်",
+  apple: "ခါးပိုင်း ပြည့်",
+  rectangle: "ပခုံး၊ ခါး၊ တင်ပါး အတူတူ",
+  "inverted-triangle": "ပခုံးက တင်ပါးထက် ကျယ်",
 };
 
 export const CATEGORY_LABELS: Record<Category, string> = {
-  top: "အပေါ်ပိုင်း (Top)",
-  bottom: "အောက်ပိုင်း (Bottom)",
-  dress: "ဂါဝန် (Dress)",
-  outer: "အပေါ်ထပ် (Jacket/Outer)",
-  other: "အခြား",
+  top: "Tops",
+  bottom: "Bottoms",
+  dress: "Dresses",
+  outer: "Outerwear",
+  other: "Other",
 };
 
 export function guessCategory(text: string): Category {

@@ -4,10 +4,12 @@
  * otherwise falls back to localStorage so the app works with zero setup.
  */
 import { getSupabase } from "./supabase";
-import { DEFAULT_PROFILE, type BodyProfile, type ClothingItem } from "./types";
+import { DEFAULT_PROFILE, type BodyProfile, type ClothingItem, type Look } from "./types";
 
 const PROFILE_KEY = "ot.profile";
 const ITEMS_KEY = "ot.items";
+const LOOKS_KEY = "ot.looks";
+const MAX_LOOKS = 8;
 
 async function currentUserId(): Promise<string | null> {
   const sb = getSupabase();
@@ -128,4 +130,24 @@ export async function removeItem(id: string): Promise<void> {
     return;
   }
   writeLocal(ITEMS_KEY, readLocal<ClothingItem[]>(ITEMS_KEY, []).filter((i) => i.id !== id));
+}
+
+/** Try-on results are kept on this device only (they are large images). */
+export function listLooks(): Look[] {
+  return readLocal<Look[]>(LOOKS_KEY, []);
+}
+
+export function saveLook(itemId: string, image: string): Look {
+  const look: Look = { id: crypto.randomUUID(), itemId, image, createdAt: new Date().toISOString() };
+  let looks = [look, ...listLooks().filter((l) => l.itemId !== itemId)].slice(0, MAX_LOOKS);
+  // localStorage is ~5 MB: drop the oldest looks until it fits.
+  while (looks.length) {
+    try {
+      writeLocal(LOOKS_KEY, looks);
+      break;
+    } catch {
+      looks = looks.slice(0, -1);
+    }
+  }
+  return look;
 }

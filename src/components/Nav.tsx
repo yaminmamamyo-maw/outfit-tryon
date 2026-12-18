@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { getSupabase, supabaseEnabled } from "@/lib/supabase";
 
 const links = [
-  { href: "/avatar", label: "① Avatar" },
-  { href: "/closet", label: "② ဝယ်ချင်တဲ့ အကျီ" },
-  { href: "/try-on", label: "③ ဝတ်ကြည့်" },
+  { href: "/avatar", label: "My Body" },
+  { href: "/closet", label: "Wishlist" },
+  { href: "/try-on", label: "Fitting Room" },
 ];
 
 export default function Nav() {
@@ -23,32 +23,40 @@ export default function Nav() {
   }, []);
 
   return (
-    <header className="border-b border-black/10 bg-white/80 backdrop-blur sticky top-0 z-10">
-      <nav className="mx-auto flex max-w-5xl items-center gap-1 px-4 py-3 text-sm">
-        <Link href="/" className="mr-4 font-bold text-lg text-rose-600">상상 Fit</Link>
+    <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center px-5 md:px-8">
+        <Link href="/" className="font-display text-2xl font-semibold tracking-[0.12em]">
+          SANGSANG<span className="text-accent"> FIT</span>
+        </Link>
+        <div className="ml-10 hidden gap-8 md:flex">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`text-[13px] tracking-wide transition ${
+                path === l.href ? "text-ink underline underline-offset-[22px] decoration-2" : "text-muted hover:text-ink"
+              }`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </div>
+        <div className="ml-auto text-[12px] text-muted">
+          {supabaseEnabled &&
+            (email ? (
+              <button onClick={() => getSupabase()!.auth.signOut()} className="hover:text-ink">{email} · Sign out</button>
+            ) : (
+              <Link href="/login" className="hover:text-ink">Sign in</Link>
+            ))}
+        </div>
+      </nav>
+      <div className="flex justify-around border-t border-line md:hidden">
         {links.map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className={`rounded-full px-3 py-1.5 ${path === l.href ? "bg-rose-600 text-white" : "hover:bg-rose-50"}`}
-          >
+          <Link key={l.href} href={l.href} className={`py-3 text-[12px] ${path === l.href ? "text-ink font-medium" : "text-muted"}`}>
             {l.label}
           </Link>
         ))}
-        <span className="ml-auto text-xs text-black/50">
-          {supabaseEnabled ? (
-            email ? (
-              <button onClick={() => getSupabase()!.auth.signOut()} className="underline">
-                {email} · ထွက်
-              </button>
-            ) : (
-              <Link href="/login" className="underline">Login</Link>
-            )
-          ) : (
-            "ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်"
-          )}
-        </span>
-      </nav>
+      </div>
     </header>
   );
 }
